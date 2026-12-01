@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <Title>Bonsai - Pylon Library</Title>
-    <Description>Bonsai Library containing modules for interfacing with Basler cameras. The pylon 7.1.0 runtime is required.</Description>
+    <Description>Bonsai Library containing modules for interfacing with Basler cameras. A compatible version of the pylon runtime is required.</Description>
     <TargetFramework>net462</TargetFramework>
   </PropertyGroup>
 
@@ -10,9 +10,10 @@
     <Content Include="Bonsai.Pylon.props" PackagePath="build\net462" />
     <Content Include="..\Externals\Basler.Pylon\License.txt" PackagePath="build\net462"/>
     <Content Include="..\Externals\Basler.Pylon\pylon_Third-Party_Licenses.txt" PackagePath="build\net462"/>
-    <Content Include="..\Externals\Basler.Pylon\**\*.dll" PackagePath="build\net462\bin" />
+    <Content Include="..\Externals\Basler.Pylon\ref\Basler.Pylon.dll" PackagePath="build\net462\ref" />
     <Reference Include="Basler.Pylon">
-      <HintPath>..\Externals\Basler.Pylon\x64\Basler.Pylon.dll</HintPath>
+      <HintPath>..\Externals\Basler.Pylon\ref\Basler.Pylon.dll</HintPath>
+      <Private>false</Private>
     </Reference>
   </ItemGroup>
 
