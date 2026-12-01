@@ -166,7 +166,8 @@ namespace Bonsai.Pylon
         /// <param name="handle">A handle to the camera to configure.</param>
         /// <remarks>
         /// This method is called after the parameter file is loaded. The default implementation
-        /// sets the camera to continuous acquisition mode.
+        /// sets the camera to continuous acquisition mode. An override should call the base
+        /// implementation to keep this configuration.
         /// </remarks>
         protected virtual void Configure(PylonCameraHandle handle)
         {
