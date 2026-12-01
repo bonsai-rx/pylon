@@ -9,22 +9,35 @@ using System.Xml.Serialization;
 
 namespace Bonsai.Pylon
 {
+    /// <summary>
+    /// Represents an operator that acquires a sequence of images from a Basler camera using the
+    /// pylon software.
+    /// </summary>
     [XmlType(Namespace = Constants.XmlNamespace)]
     [Description("Acquires a sequence of images from a Basler camera using the pylon software.")]
     public class PylonCapture : Source<PylonDataFrame>
     {
         readonly object captureLock = new object();
 
+        /// <summary>
+        /// Gets or sets the serial number of the camera from which to acquire images.
+        /// </summary>
         [TypeConverter(typeof(SerialNumberConverter))]
         [Description("The serial number of the camera from which to acquire images.")]
         public string SerialNumber { get; set; }
 
+        /// <summary>
+        /// Gets or sets the name of the file containing the camera configuration parameters.
+        /// </summary>
         [FileNameFilter("Pylon Feature Stream (*.pfs)|*.pfs|All Files (*.*)|*.*")]
         [Editor("Bonsai.Design.OpenFileNameEditor, Bonsai.Design", "System.Drawing.Design.UITypeEditor, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a")]
         [Description("The name of the file containing the camera configuration parameters.")]
         public string ParameterFile { get; set; }
 
-        [Description("The grab strategy used to acquire images. Images can be processed either by order of arrival (default) or by grabbing the latest frames first (low-latency, but risk frame drop).")]
+        /// <summary>
+        /// Gets or sets a value specifying the order in which grabbed images are delivered.
+        /// </summary>
+        [Description("The order in which grabbed images are delivered. Delivering only the latest images reduces latency but can skip frames.")]
         public GrabStrategy GrabStrategy { get; set; }
 
         static void GetImageDepth(PixelType pixelType, out IplDepth depth, out int channels, out PixelType outputFormat)
@@ -137,11 +150,37 @@ namespace Bonsai.Pylon
             }
         }
 
-        protected virtual void Configure(Camera camera)
+        static Basler.Pylon.GrabStrategy GetGrabStrategy(GrabStrategy grabStrategy)
         {
+            switch (grabStrategy)
+            {
+                case GrabStrategy.OneByOne: return Basler.Pylon.GrabStrategy.OneByOne;
+                case GrabStrategy.LatestImages: return Basler.Pylon.GrabStrategy.LatestImages;
+                default: throw new ArgumentOutOfRangeException(nameof(grabStrategy));
+            }
+        }
+
+        /// <summary>
+        /// Configures the selected camera before acquisition starts.
+        /// </summary>
+        /// <param name="handle">A handle to the camera to configure.</param>
+        /// <remarks>
+        /// This method is called after the parameter file is loaded. The default implementation
+        /// sets the camera to continuous acquisition mode.
+        /// </remarks>
+        protected virtual void Configure(PylonCameraHandle handle)
+        {
+            var camera = handle.GetCamera();
             camera.Parameters[PLCamera.AcquisitionMode].SetValue(PLCamera.AcquisitionMode.Continuous);
         }
 
+        /// <summary>
+        /// Generates an observable sequence of images acquired from the specified Basler camera.
+        /// </summary>
+        /// <returns>
+        /// A sequence of <see cref="PylonDataFrame"/> objects representing each image acquired from
+        /// the camera and the chunk data containing additional information about the image.
+        /// </returns>
         public override IObservable<PylonDataFrame> Generate()
         {
             return Observable.Create<PylonDataFrame>((observer, cancellationToken) =>
@@ -175,7 +214,7 @@ namespace Bonsai.Pylon
                                         converter.OutputPixelFormat = outputFormat;
                                         var output = new IplImage(size, depth, channels);
                                         converter.Convert(output.ImageData, output.WidthStep * output.Height, result);
-                                        observer.OnNext(new PylonDataFrame(output, result));
+                                        observer.OnNext(new PylonDataFrame(output, new PylonChunkData(result)));
                                     }
                                 };
 
@@ -187,8 +226,8 @@ namespace Bonsai.Pylon
                                     }
                                 };
 
-                                Configure(camera);
-                                camera.StreamGrabber.Start(GrabStrategy, GrabLoop.ProvidedByStreamGrabber);
+                                Configure(new PylonCameraHandle(camera));
+                                camera.StreamGrabber.Start(GetGrabStrategy(GrabStrategy), GrabLoop.ProvidedByStreamGrabber);
                                 cancellationToken.WaitHandle.WaitOne();
                             }
                             finally
