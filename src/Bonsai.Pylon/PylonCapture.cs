@@ -215,7 +215,8 @@ namespace Bonsai.Pylon
                                         converter.OutputPixelFormat = outputFormat;
                                         var output = new IplImage(size, depth, channels);
                                         converter.Convert(output.ImageData, output.WidthStep * output.Height, result);
-                                        observer.OnNext(new PylonDataFrame(output, new PylonChunkData(result)));
+                                        using var chunkData = new PylonChunkData(result);
+                                        observer.OnNext(new PylonDataFrame(output, chunkData));
                                     }
                                 };
 

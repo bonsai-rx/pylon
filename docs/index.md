@@ -34,6 +34,8 @@ Each frame carries chunk data with additional information about the image, such 
 
 The [`ChunkData`] property of each frame exposes the chunk fields as properties, which can be selected directly in the workflow. Which fields are available depends on the camera model and on the chunks enabled in the camera configuration. Reading a field the camera does not provide raises an error.
 
+Chunk fields can only be read during the notification that emits the image, so they must be selected before any operator that buffers or delays images, such as `Zip`, `Buffer` or `Delay`. Reading a chunk field after the notification raises an error.
+
 ## Configuring the camera in code
 
 Packages that extend `PylonCapture` can configure the camera before acquisition starts by overriding [`Configure`]. The camera is obtained from the handle with `GetCamera`, and is only valid during the call. The default implementation sets the camera to continuous acquisition mode, so an override calls the base method to keep it.
