@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -12,8 +11,9 @@ namespace Bonsai.Pylon
         const string AssemblyName = "Basler.Pylon";
         const string AssemblyFileName = AssemblyName + ".dll";
         const string PathEnvironmentVariable = "PATH";
-        const int SupportedMajorVersion = 7;
+        const int SupportedMajorVersion = 1;
 
+        static readonly string[] FrameworkDirectories = { "net472", "net4.0", string.Empty };
         static Assembly pylonAssembly;
 
         [ModuleInitializer]
@@ -40,14 +40,14 @@ namespace Bonsai.Pylon
             if (assemblyPath == null)
                 return null;
 
-            var installedVersion = FileVersionInfo.GetVersionInfo(assemblyPath);
-            if (installedVersion.FileMajorPart != SupportedMajorVersion)
+            var installedVersion = System.Reflection.AssemblyName.GetAssemblyName(assemblyPath).Version;
+            if (installedVersion.Major != SupportedMajorVersion)
             {
                 var message = string.Format(
-                    "The installed pylon software version {0} is not supported. This build requires " +
-                    "pylon major version {1}. Install a compatible pylon software version, or update to a " +
+                    "The installed pylon software provides {0} version {1}, which is not supported. This build " +
+                    "requires major version {2}. Install a compatible pylon software version, or update to a " +
                     "package version targeting the installed one.",
-                    installedVersion.FileVersion, SupportedMajorVersion);
+                    AssemblyName, installedVersion, SupportedMajorVersion);
                 throw new InvalidOperationException(message);
             }
 
@@ -61,9 +61,15 @@ namespace Bonsai.Pylon
                 return null;
 
             var architecture = Environment.Is64BitProcess ? "x64" : "x86";
-            var assemblyPath = Path.Combine(
-                installDirectory, "Development", "Assemblies", AssemblyName, architecture, AssemblyFileName);
-            return File.Exists(assemblyPath) ? assemblyPath : null;
+            var assemblyDirectory = Path.Combine(installDirectory, "Development", "Assemblies", AssemblyName);
+            foreach (var frameworkDirectory in FrameworkDirectories)
+            {
+                var assemblyPath = Path.Combine(assemblyDirectory, frameworkDirectory, architecture, AssemblyFileName);
+                if (File.Exists(assemblyPath))
+                    return assemblyPath;
+            }
+
+            return null;
         }
 
         static string GetRuntimeDirectory()
