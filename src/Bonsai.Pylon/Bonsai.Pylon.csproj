@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <Title>Bonsai - Pylon Library</Title>
-    <Description>Bonsai Library containing modules for interfacing with Basler cameras. A compatible version of the pylon runtime is required.</Description>
+    <Description>Bonsai Library containing modules for interfacing with Basler cameras. A compatible version of the pylon Software Suite is required.</Description>
     <TargetFrameworks>net472</TargetFrameworks>
   </PropertyGroup>
 
