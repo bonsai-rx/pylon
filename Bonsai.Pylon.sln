@@ -3,6 +3,8 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Express 2012 for Windows Desktop
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bonsai.Pylon", "src\Bonsai.Pylon\Bonsai.Pylon.csproj", "{FAE35BBB-6631-4959-B26B-A9DC44947CF7}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bonsai.Pylon.Tests", "src\Bonsai.Pylon.Tests\Bonsai.Pylon.Tests.csproj", "{3B50C3E5-9539-4E4C-8A11-ECDD59C03CEF}"
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "build", "build", "{DEE5DD87-39C1-BF34-B639-A387DCCF972B}"
 	ProjectSection(SolutionItems) = preProject
 		build\Common.csproj.props = build\Common.csproj.props
@@ -23,6 +25,10 @@ Global
 		{FAE35BBB-6631-4959-B26B-A9DC44947CF7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FAE35BBB-6631-4959-B26B-A9DC44947CF7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FAE35BBB-6631-4959-B26B-A9DC44947CF7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3B50C3E5-9539-4E4C-8A11-ECDD59C03CEF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3B50C3E5-9539-4E4C-8A11-ECDD59C03CEF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3B50C3E5-9539-4E4C-8A11-ECDD59C03CEF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3B50C3E5-9539-4E4C-8A11-ECDD59C03CEF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
