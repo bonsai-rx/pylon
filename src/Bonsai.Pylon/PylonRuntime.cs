@@ -12,6 +12,12 @@ namespace Bonsai.Pylon
         const string AssemblyFileName = AssemblyName + ".dll";
         const string PathEnvironmentVariable = "PATH";
         const int SupportedMajorVersion = 1;
+        const string SoftwareNotInstalledMessage =
+            "The pylon Software Suite is not installed. Install the pylon Software Suite and include the " +
+            ".NET Framework assemblies.";
+        const string AssemblyNotInstalledMessage =
+            "The installed pylon software does not include the .NET Framework assemblies. Install the " +
+            "pylon Software Suite and include the .NET Framework assemblies.";
 
         static readonly string[] FrameworkDirectories = { "net472", "net4.0", string.Empty };
         static Assembly pylonAssembly;
@@ -36,9 +42,13 @@ namespace Bonsai.Pylon
             if (pylonAssembly != null)
                 return pylonAssembly;
 
-            var assemblyPath = GetAssemblyPath();
+            var installDirectory = GetInstallDirectory();
+            if (installDirectory == null)
+                throw new InvalidOperationException(SoftwareNotInstalledMessage);
+
+            var assemblyPath = GetAssemblyPath(installDirectory);
             if (assemblyPath == null)
-                return null;
+                throw new InvalidOperationException(AssemblyNotInstalledMessage);
 
             var installedVersion = System.Reflection.AssemblyName.GetAssemblyName(assemblyPath).Version;
             if (installedVersion.Major != SupportedMajorVersion)
@@ -54,12 +64,8 @@ namespace Bonsai.Pylon
             return pylonAssembly = Assembly.LoadFrom(assemblyPath);
         }
 
-        static string GetAssemblyPath()
+        static string GetAssemblyPath(string installDirectory)
         {
-            var installDirectory = GetInstallDirectory();
-            if (installDirectory == null)
-                return null;
-
             var architecture = Environment.Is64BitProcess ? "x64" : "x86";
             var assemblyDirectory = Path.Combine(installDirectory, "Development", "Assemblies", AssemblyName);
             foreach (var frameworkDirectory in FrameworkDirectories)
