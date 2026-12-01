@@ -10,9 +10,10 @@
     <Content Include="Bonsai.Pylon.props" PackagePath="build\net462" />
     <Content Include="..\Externals\Basler.Pylon\License.txt" PackagePath="build\net462"/>
     <Content Include="..\Externals\Basler.Pylon\pylon_Third-Party_Licenses.txt" PackagePath="build\net462"/>
-    <Content Include="..\Externals\Basler.Pylon\**\*.dll" PackagePath="build\net462\bin" />
+    <Content Include="..\Externals\Basler.Pylon\ref\Basler.Pylon.dll" PackagePath="build\net462\ref" />
     <Reference Include="Basler.Pylon">
-      <HintPath>..\Externals\Basler.Pylon\x64\Basler.Pylon.dll</HintPath>
+      <HintPath>..\Externals\Basler.Pylon\ref\Basler.Pylon.dll</HintPath>
+      <Private>false</Private>
     </Reference>
   </ItemGroup>
 

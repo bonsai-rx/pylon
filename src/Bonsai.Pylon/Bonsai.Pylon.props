@@ -1,12 +1,8 @@
 ﻿<Project>
-  <ItemGroup Condition="'$(Platform.ToLower())' == 'x86' Or '$(Platform.ToLower())' == 'anycpu'">
+  <ItemGroup>
     <Reference Include="Basler.Pylon">
-      <HintPath>$(MSBuildThisFileDirectory)..\..\build\net462\bin\x86\Basler.Pylon.dll</HintPath>
-    </Reference>
-  </ItemGroup>
-  <ItemGroup Condition="'$(Platform.ToLower())' == 'x64'">
-    <Reference Include="Basler.Pylon">
-      <HintPath>$(MSBuildThisFileDirectory)..\..\build\net462\bin\x64\Basler.Pylon.dll</HintPath>
+      <HintPath>$(MSBuildThisFileDirectory)ref\Basler.Pylon.dll</HintPath>
+      <Private>false</Private>
     </Reference>
   </ItemGroup>
 </Project>
